@@ -45,7 +45,6 @@ import com.parlourcards.viewmodel.ParlorUiState
 fun ParlorCabinetScreen(
     uiState: ParlorUiState,
     onPlayGame: (CardGameType) -> Unit,
-    onOpenRivals: () -> Unit,
     onSelectPlayMode: (PlayMode) -> Unit,
     onSelectRival: (RivalId) -> Unit,
     modifier: Modifier = Modifier
@@ -61,9 +60,7 @@ fun ParlorCabinetScreen(
         ) {
             item(span = { GridItemSpan(columns) }) {
                 ParlorHeroBanner(
-                    selectedRival = uiState.settings.selectedRivalId,
-                    totalTally = uiState.totalTally,
-                    onChangeRival = onOpenRivals
+                    totalTally = uiState.totalTally
                 )
             }
 
@@ -77,24 +74,14 @@ fun ParlorCabinetScreen(
             }
 
             item(span = { GridItemSpan(columns) }) {
-                Row(
+                Text(
+                    text = stringResource(R.string.choose_game_heading),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.choose_game_heading),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "6 Card Classics",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                        .padding(top = 4.dp)
+                )
             }
 
             items(CardGameType.entries, key = { it.id }) { game ->

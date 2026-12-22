@@ -204,7 +204,6 @@ private fun ParlorTabBody(
             ParlorTab.PARLOR -> ParlorCabinetScreen(
                 uiState = uiState,
                 onPlayGame = { viewModel.startGame(it) },
-                onOpenRivals = { viewModel.selectTab(ParlorTab.RIVALS) },
                 onSelectPlayMode = { viewModel.setPlayMode(it) },
                 onSelectRival = { viewModel.setSelectedRival(it) }
             )

@@ -9,8 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,9 +39,7 @@ import com.parlourcards.ui.theme.*
 
 @Composable
 fun ParlorHeroBanner(
-    selectedRival: RivalId,
     totalTally: SessionTally,
-    onChangeRival: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
@@ -107,50 +103,11 @@ fun ParlorHeroBanner(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = WarmIvory,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Surface(
-                        modifier = Modifier
-                            .heightIn(min = 44.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable(onClick = onChangeRival)
-                            .testTag("hero_change_rival_chip"),
-                        color = Color(0xCC241914),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(selectedRival.portraitRes),
-                                contentDescription = stringResource(R.string.cd_rival_portrait),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .border(1.dp, BrassGold, CircleShape)
-                            )
-                            Text(
-                                text = "Rivals",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = WarmIvory
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = WarmIvory
+                )
             }
         }
     }
@@ -328,31 +285,11 @@ fun GameCabinetCard(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = game.deckDescriptor,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Deal ${game.title}",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
+            Text(
+                text = game.deckDescriptor,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
