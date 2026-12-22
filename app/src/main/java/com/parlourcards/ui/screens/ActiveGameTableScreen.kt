@@ -414,7 +414,6 @@ fun ActiveGameTableScreen(
                     viewModel.setPlayMode(it)
                     viewModel.restartActiveGame()
                 },
-                onSelectDifficulty = { viewModel.setDifficulty(it) },
                 onSelectRival = { viewModel.setSelectedRival(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
@@ -503,7 +502,7 @@ private fun ScoreAndTurnPlaque(
     rival: RivalId
 ) {
     val p1Name = if (playMode == PlayMode.VS_RIVAL) "You" else "Player 1"
-    val p2Name = if (playMode == PlayMode.VS_RIVAL) rival.displayName.substringBefore(" ") else "Player 2"
+    val p2Name = if (playMode == PlayMode.VS_RIVAL) rival.shortName else "Player 2"
 
     val (p1Label, p1Color, p1Active, p2Label, p2Color, p2Active) = when (activeTable) {
         is ActiveTableState.CrazyEights -> {
@@ -687,7 +686,6 @@ private fun MatchOutcomeCard(
 private fun QuickMatchSetupSheet(
     uiState: ParlorUiState,
     onSelectMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
     onSelectRival: (RivalId) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
@@ -746,35 +744,10 @@ private fun QuickMatchSetupSheet(
         }
 
         if (settings.playMode == PlayMode.VS_RIVAL) {
-            Text("Rival Skill", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Difficulty.entries.forEach { diff ->
-                    FilterChip(
-                        selected = settings.difficulty == diff,
-                        onClick = { onSelectDifficulty(diff) },
-                        modifier = Modifier.weight(1f),
-                        label = { Text(diff.label) }
-                    )
-                }
-            }
-
-            Text("Opponent Across the Table", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RivalId.entries.forEach { rival ->
-                    FilterChip(
-                        selected = settings.selectedRivalId == rival,
-                        onClick = { onSelectRival(rival) },
-                        modifier = Modifier.weight(1f),
-                        label = {
-                            Text(
-                                text = rival.displayName.substringAfter(" "),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    )
-                }
-            }
+            com.parlourcards.ui.components.RivalSelectorRow(
+                selectedRival = settings.selectedRivalId,
+                onSelectRival = onSelectRival
+            )
         }
 
         Button(

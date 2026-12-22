@@ -408,7 +408,7 @@ fun GinRummyTableView(
                         .heightIn(min = 44.dp)
                         .testTag("gin_knock_button"),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (bestAfterDiscard == 0) LegalMoveGlow else BrassGoldBright,
+                        containerColor = BrassGoldBright,
                         contentColor = ParlorEspresso
                     ),
                     shape = RoundedCornerShape(12.dp)

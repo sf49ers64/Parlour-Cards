@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -30,12 +29,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.parlourcards.R
 import com.parlourcards.model.CardGameType
-import com.parlourcards.model.Difficulty
-import com.parlourcards.model.PlayMode
 import com.parlourcards.model.RivalId
 import com.parlourcards.model.SessionTally
 import com.parlourcards.ui.theme.*
@@ -43,10 +42,7 @@ import com.parlourcards.ui.theme.*
 @Composable
 fun ParlorHeroBanner(
     selectedRival: RivalId,
-    difficulty: Difficulty,
-    playMode: PlayMode,
     totalTally: SessionTally,
-    onQuickPlaySignature: () -> Unit,
     onChangeRival: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,7 +58,7 @@ fun ParlorHeroBanner(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(216.dp)
+                .height(176.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_parlor_cards_hero_1797225250444),
@@ -76,8 +72,8 @@ fun ParlorHeroBanner(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xAA140E0B),
-                                Color(0x66140E0B),
+                                Color(0x88140E0B),
+                                Color(0x55140E0B),
                                 Color(0xEB150F0C)
                             )
                         )
@@ -92,34 +88,9 @@ fun ParlorHeroBanner(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = tableFinish.feltBottom.copy(alpha = 0.9f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, tableFinish.brassTrim.copy(alpha = 0.7f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = BrassGoldBright,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "6-IN-1 CARD EDITION",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = WarmIvory,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
                     if (totalTally.played > 0) {
                         Surface(
                             color = Color(0xCC241914),
@@ -136,80 +107,130 @@ fun ParlorHeroBanner(
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = WarmIvory
-                        )
-                        Text(
-                            text = if (playMode == PlayMode.VS_RIVAL) {
-                                "Deck cut against ${selectedRival.displayName} (${difficulty.label})"
-                            } else {
-                                "Pass & Play card table ready with private hand shields"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = WarmSand
-                        )
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = WarmIvory,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(onClick = onChangeRival)
+                            .testTag("hero_change_rival_chip"),
+                        color = Color(0xCC241914),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f))
                     ) {
-                        Button(
-                            onClick = onQuickPlaySignature,
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .testTag("hero_quick_play_button"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = BrassGold,
-                                contentColor = ParlorEspresso
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                            Image(
+                                painter = painterResource(selectedRival.portraitRes),
+                                contentDescription = stringResource(R.string.cd_rival_portrait),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, BrassGold, CircleShape)
                             )
-                            Spacer(Modifier.width(4.dp))
-                            Text("Deal ${selectedRival.signatureGame.title}", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = "Rivals",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = WarmIvory
+                            )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
 
-                        Surface(
+@Composable
+fun RivalSelectorRow(
+    selectedRival: RivalId,
+    onSelectRival: (RivalId) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Rivals",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            RivalId.entries.forEach { rival ->
+                val selected = rival == selectedRival
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onSelectRival(rival) }
+                        .testTag("rival_selector_${rival.id}"),
+                    color = if (selected) BrassGoldContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(
+                        width = if (selected) 1.8.dp else 1.dp,
+                        color = if (selected) BrassGoldBright else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(rival.portraitRes),
+                            contentDescription = rival.displayName,
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable(onClick = onChangeRival)
-                                .testTag("hero_change_rival_chip"),
-                            color = Color(0xCC241914),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, WarmIvory.copy(alpha = 0.28f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Image(
-                                    painter = painterResource(selectedRival.portraitRes),
-                                    contentDescription = stringResource(R.string.cd_rival_portrait),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .border(1.dp, BrassGold, CircleShape)
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .border(
+                                    width = if (selected) 1.8.dp else 1.dp,
+                                    color = if (selected) BrassGoldBright else BrassOutline,
+                                    shape = CircleShape
                                 )
-                                Text(
-                                    text = "Rivals",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = WarmIvory
-                                )
-                            }
-                        }
+                        )
+                        Text(
+                            text = rival.shortName,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontSize = 12.sp,
+                                letterSpacing = 0.sp
+                            ),
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (selected) BrassGoldBright else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = rival.defaultDifficulty.label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            color = if (selected) WarmIvory else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }

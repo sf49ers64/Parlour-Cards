@@ -1,6 +1,6 @@
 # Parlour Cards
 
-A classic Android card-game compilation inspired by vintage Hoyle parlour packs, built with **Kotlin** and **Jetpack Compose (Material 3)**. Play six traditional card games offline against illustrated AI rivals or locally in Pass & Play mode.
+A classic Android card-game compilation inspired by vintage Parlour card packs, built with **Kotlin** and **Jetpack Compose (Material 3)**. Play six traditional card games offline against illustrated AI rivals or locally in Pass & Play mode.
 
 ## Games Included
 

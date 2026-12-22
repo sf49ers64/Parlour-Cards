@@ -82,7 +82,7 @@ fun ParlorClassicsApp(
     }
 
     ParlorClassicsTheme(
-        darkTheme = uiState.settings.darkParlorMode,
+        darkTheme = true,
         tableFinish = finish
     ) {
         Surface(
@@ -206,7 +206,7 @@ private fun ParlorTabBody(
                 onPlayGame = { viewModel.startGame(it) },
                 onOpenRivals = { viewModel.selectTab(ParlorTab.RIVALS) },
                 onSelectPlayMode = { viewModel.setPlayMode(it) },
-                onSelectDifficulty = { viewModel.setDifficulty(it) }
+                onSelectRival = { viewModel.setSelectedRival(it) }
             )
             ParlorTab.RIVALS -> RivalsGalleryScreen(
                 uiState = uiState,
@@ -223,7 +223,6 @@ private fun ParlorTabBody(
             )
             ParlorTab.TABLE -> TableSettingsScreen(
                 uiState = uiState,
-                onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
                 onSelectFinish = { viewModel.setTableFinish(it) },
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },

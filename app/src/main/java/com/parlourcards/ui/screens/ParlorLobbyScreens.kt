@@ -30,12 +30,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.parlourcards.R
 import com.parlourcards.audio.ParlorMusicTrack
 import com.parlourcards.model.*
 import com.parlourcards.ui.components.GameCabinetCard
 import com.parlourcards.ui.components.ParlorHeroBanner
+import com.parlourcards.ui.components.RivalSelectorRow
 import com.parlourcards.ui.theme.*
 import com.parlourcards.viewmodel.ParlorUiState
 
@@ -45,7 +47,7 @@ fun ParlorCabinetScreen(
     onPlayGame: (CardGameType) -> Unit,
     onOpenRivals: () -> Unit,
     onSelectPlayMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
+    onSelectRival: (RivalId) -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -60,10 +62,7 @@ fun ParlorCabinetScreen(
             item(span = { GridItemSpan(columns) }) {
                 ParlorHeroBanner(
                     selectedRival = uiState.settings.selectedRivalId,
-                    difficulty = uiState.settings.difficulty,
-                    playMode = uiState.settings.playMode,
                     totalTally = uiState.totalTally,
-                    onQuickPlaySignature = { onPlayGame(uiState.settings.selectedRivalId.signatureGame) },
                     onChangeRival = onOpenRivals
                 )
             }
@@ -71,9 +70,9 @@ fun ParlorCabinetScreen(
             item(span = { GridItemSpan(columns) }) {
                 QuickTableSettingsStrip(
                     playMode = uiState.settings.playMode,
-                    difficulty = uiState.settings.difficulty,
+                    selectedRival = uiState.settings.selectedRivalId,
                     onSelectPlayMode = onSelectPlayMode,
-                    onSelectDifficulty = onSelectDifficulty
+                    onSelectRival = onSelectRival
                 )
             }
 
@@ -116,9 +115,9 @@ fun ParlorCabinetScreen(
 @Composable
 private fun QuickTableSettingsStrip(
     playMode: PlayMode,
-    difficulty: Difficulty,
+    selectedRival: RivalId,
     onSelectPlayMode: (PlayMode) -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit
+    onSelectRival: (RivalId) -> Unit
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -162,33 +161,10 @@ private fun QuickTableSettingsStrip(
             }
 
             if (playMode == PlayMode.VS_RIVAL) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Skill:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Difficulty.entries.forEach { level ->
-                        val selected = level == difficulty
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onSelectDifficulty(level) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("difficulty_chip_${level.name.lowercase()}"),
-                            label = {
-                                Text(
-                                    text = level.label,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        )
-                    }
-                }
+                RivalSelectorRow(
+                    selectedRival = selectedRival,
+                    onSelectRival = onSelectRival
+                )
             }
         }
     }
@@ -267,7 +243,10 @@ fun RivalsGalleryScreen(
                                 Text(
                                     text = rival.displayName,
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 if (isSelected) {
                                     Icon(
@@ -347,7 +326,7 @@ fun RulebookLibraryScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Hoyle's Card Rulebook",
+                    text = "Parlour Card Rulebook",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -503,7 +482,6 @@ fun RulebookContentCard(
 @Composable
 fun TableSettingsScreen(
     uiState: ParlorUiState,
-    onToggleDarkMode: (Boolean) -> Unit,
     onSelectFinish: (String) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
@@ -700,14 +678,6 @@ fun TableSettingsScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    SettingsToggleRow(
-                        title = "Evening Parlour Lighting",
-                        subtitle = "Warm dark mahogany & brass lamp atmosphere",
-                        checked = settings.darkParlorMode,
-                        onCheckedChange = onToggleDarkMode,
-                        tag = "toggle_dark_parlor"
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(
                         title = "Tactile Card Haptics",
                         subtitle = "Subtle snap feedback on draws, plays & tricks",

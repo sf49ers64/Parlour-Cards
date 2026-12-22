@@ -82,6 +82,7 @@ enum class PlayMode(val label: String) {
 enum class RivalId(
     val id: String,
     val displayName: String,
+    val shortName: String,
     val title: String,
     val signatureGame: CardGameType,
     val defaultDifficulty: Difficulty,
@@ -99,6 +100,7 @@ enum class RivalId(
     CAPTAIN(
         id = "captain",
         displayName = "Capt. Redbeard",
+        shortName = "Redbeard",
         title = "Jovial Sea Dog",
         signatureGame = CardGameType.GO_FISH,
         defaultDifficulty = Difficulty.NOVICE,
@@ -144,6 +146,7 @@ enum class RivalId(
     DUCHESS(
         id = "duchess",
         displayName = "Lady Evelyn",
+        shortName = "Evelyn",
         title = "Parlour Tactician",
         signatureGame = CardGameType.GIN_RUMMY,
         defaultDifficulty = Difficulty.CLUB,
@@ -189,10 +192,11 @@ enum class RivalId(
     PROFESSOR(
         id = "professor",
         displayName = "Prof. Barnaby",
+        shortName = "Barnaby",
         title = "Grandmaster Scholar",
         signatureGame = CardGameType.CRIBBAGE,
         defaultDifficulty = Difficulty.MASTER,
-        bio = "Author of seven volumes on probability and Hoyle classics. Speaks gently, counts every card.",
+        bio = "Author of seven volumes on probability and Parlour classics. Speaks gently, counts every card.",
         portraitRes = R.drawable.img_rival_professor_1797222827787,
         greetings = listOf(
             "Splendid! Nothing sharpens the intellect like a classic deck.",
@@ -200,7 +204,7 @@ enum class RivalId(
             "Every classic card game is pure combinatorics. Your play."
         ),
         playerGoodMoveQuips = listOf(
-            "Fascinating! Straight out of Hoyle's 1894 compendium!",
+            "Fascinating! Straight out of Parlour's 1894 compendium!",
             "Aha! A textbook card play—well calculated!",
             "My word, that complicates my count delightfully!"
         ),

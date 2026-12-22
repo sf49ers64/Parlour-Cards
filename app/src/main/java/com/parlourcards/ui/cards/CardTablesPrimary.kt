@@ -147,7 +147,7 @@ fun CrazyEightsTableView(
                                 Text(
                                     text = suit.symbol,
                                     fontSize = 22.sp,
-                                    color = if (suit.isRed) CrimsonVelvet else MaterialTheme.colorScheme.onSecondaryContainer
+                                    color = if (suit.isRed) Color(0xFFFF7A7A) else MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }
                         }
