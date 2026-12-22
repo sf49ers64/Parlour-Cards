@@ -79,7 +79,7 @@ Provide a keystore at `my-upload-key.jks` (or via `KEYSTORE_PATH`) along with `S
 ## CI & Automated APK Builds
 
 The [Android CI & APK Build](.github/workflows/android-ci.yml) GitHub Actions workflow automatically runs unit tests and builds a debug APK on every push/PR to `main`, on manual dispatch, and on version tags (`v*`):
-- **Workflow artifacts**: Download `parlour-cards-debug-apk` from any completed run under the repository's **Actions** tab.
+- **Workflow artifacts**: Download `parlour-cards-apk` from any completed run under the repository's **Actions** tab.
 - **GitHub Releases**: Pushing a tag such as `v9.0` (`git tag v9.0 && git push origin v9.0`) automatically publishes a GitHub Release with the built APK attached.
 
 ## License
