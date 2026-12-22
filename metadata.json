@@ -1,0 +1,8 @@
+{
+  "name": "Parlour - Cards",
+  "description": "A classic parlor card game compilation inspired by vintage Hoyle PC game packs, featuring Crazy Eights, Go Fish, War, Spades, Gin Rummy, and Cribbage against witty illustrated rivals or pass-and-play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
