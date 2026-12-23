@@ -10,7 +10,8 @@ enum class CardGameType(
     val tagline: String,
     val category: String,
     val estimatedMinutes: String,
-    val deckDescriptor: String
+    val deckDescriptor: String,
+    @DrawableRes val thumbnailRes: Int
 ) {
     CRAZY_EIGHTS(
         id = "crazy_eights",
@@ -19,7 +20,8 @@ enum class CardGameType(
         tagline = "Match rank or suit, drop wild 8s & empty your hand",
         category = "Shedding Classic",
         estimatedMinutes = "3–5 min",
-        deckDescriptor = "52-Card Deck"
+        deckDescriptor = "52-Card Deck",
+        thumbnailRes = R.drawable.img_thumb_crazy_eights
     ),
     GO_FISH(
         id = "go_fish",
@@ -28,7 +30,8 @@ enum class CardGameType(
         tagline = "Deduce rival ranks, raid their hand & complete books",
         category = "Classic Parlour",
         estimatedMinutes = "4–6 min",
-        deckDescriptor = "7-Card Deal"
+        deckDescriptor = "7-Card Deal",
+        thumbnailRes = R.drawable.img_thumb_go_fish
     ),
     WAR(
         id = "war",
@@ -37,7 +40,8 @@ enum class CardGameType(
         tagline = "Flip high cards, clash on ties & sweep 3-card War stakes",
         category = "Classic Duel",
         estimatedMinutes = "3–6 min",
-        deckDescriptor = "26-Card Split"
+        deckDescriptor = "26-Card Split",
+        thumbnailRes = R.drawable.img_thumb_war
     ),
     SPADES(
         id = "spades",
@@ -46,7 +50,8 @@ enum class CardGameType(
         tagline = "Bid your tricks, break Spades & command the table",
         category = "Trick-Taking",
         estimatedMinutes = "5–8 min",
-        deckDescriptor = "13-Card Hand"
+        deckDescriptor = "13-Card Hand",
+        thumbnailRes = R.drawable.img_thumb_spades
     ),
     GIN_RUMMY(
         id = "gin_rummy",
@@ -55,7 +60,8 @@ enum class CardGameType(
         tagline = "Build sets & runs, trim deadwood & knock for Gin",
         category = "Meld Classic",
         estimatedMinutes = "6–10 min",
-        deckDescriptor = "10-Card Hand"
+        deckDescriptor = "10-Card Hand",
+        thumbnailRes = R.drawable.img_thumb_gin_rummy
     ),
     CRIBBAGE(
         id = "cribbage",
@@ -64,7 +70,8 @@ enum class CardGameType(
         tagline = "Feed the crib, peg pairs & runs on a walnut board",
         category = "Grand Classic",
         estimatedMinutes = "6–10 min",
-        deckDescriptor = "61-Pt Sprint"
+        deckDescriptor = "61-Pt Sprint",
+        thumbnailRes = R.drawable.img_thumb_cribbage
     )
 }
 

@@ -1,7 +1,6 @@
 package com.parlourcards.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,14 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -222,25 +215,33 @@ fun GameCabinetCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(92.dp)
+                    .height(108.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(tableFinish.feltTop, tableFinish.feltBottom)
-                        )
-                    )
                     .border(
-                        1.5.dp,
-                        tableFinish.brassTrim.copy(alpha = 0.55f),
+                        1.2.dp,
+                        tableFinish.brassTrim.copy(alpha = 0.6f),
                         RoundedCornerShape(14.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                MiniCardGameEmblemCanvas(
-                    game = game,
+                Image(
+                    painter = painterResource(id = game.thumbnailRes),
+                    contentDescription = "${game.title} illustration",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(10.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0x14150F0C),
+                                    Color.Transparent,
+                                    Color(0x4D150F0C)
+                                )
+                            )
+                        )
                 )
 
                 if (tally != null && tally.wins > 0) {
@@ -290,146 +291,6 @@ fun GameCabinetCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-fun MiniCardGameEmblemCanvas(
-    game: CardGameType,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val cx = w / 2f
-        val cy = h / 2f
-        val cardH = h * 0.86f
-        val cardW = cardH * 0.68f
-
-        fun drawMiniCard(x: Float, y: Float, cw: Float, ch: Float, angle: Float = 0f, isBack: Boolean = false, accent: Color = BrassGold) {
-            rotate(degrees = angle, pivot = Offset(x + cw / 2f, y + ch / 2f)) {
-                drawRoundRect(
-                    color = Color(0x44000000),
-                    topLeft = Offset(x + 2f, y + 3f),
-                    size = Size(cw, ch),
-                    cornerRadius = CornerRadius(6f, 6f)
-                )
-                drawRoundRect(
-                    color = if (isBack) Color(0xFF7B1B22) else PieceIvory,
-                    topLeft = Offset(x, y),
-                    size = Size(cw, ch),
-                    cornerRadius = CornerRadius(6f, 6f)
-                )
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(x, y),
-                    size = Size(cw, ch),
-                    cornerRadius = CornerRadius(6f, 6f),
-                    style = Stroke(width = 1.6f)
-                )
-                if (isBack) {
-                    drawRoundRect(
-                        color = BrassGold.copy(alpha = 0.65f),
-                        topLeft = Offset(x + 4f, y + 4f),
-                        size = Size(cw - 8f, ch - 8f),
-                        cornerRadius = CornerRadius(4f, 4f),
-                        style = Stroke(width = 1.1f)
-                    )
-                }
-            }
-        }
-
-        when (game) {
-            CardGameType.CRAZY_EIGHTS -> {
-                // Fanned trio with bold brass-ringed Wild 8 center card
-                drawMiniCard(cx - cardW * 0.95f, cy - cardH * 0.44f, cardW, cardH, angle = -16f, isBack = true)
-                drawMiniCard(cx - cardW * 0.05f, cy - cardH * 0.44f, cardW, cardH, angle = 16f, isBack = false, accent = PieceCrimson)
-                drawMiniCard(cx - cardW * 0.5f, cy - cardH * 0.5f, cardW, cardH, angle = 0f, isBack = false, accent = BrassGoldBright)
-                // Stylized figure-8 wild emblem in center card
-                val r = cardW * 0.19f
-                drawCircle(BrassGoldDeep, r, Offset(cx, cy - r * 0.85f), style = Stroke(3.2f))
-                drawCircle(BrassGoldDeep, r * 1.1f, Offset(cx, cy + r * 0.95f), style = Stroke(3.2f))
-            }
-            CardGameType.GO_FISH -> {
-                // 4-of-a-kind overlapping Book stack + ocean-gold pip
-                for (i in 0..3) {
-                    val ox = cx - cardW * 0.85f + i * (cardW * 0.28f)
-                    val oy = cy - cardH * 0.45f + (if (i % 2 == 0) -2f else 2f)
-                    drawMiniCard(ox, oy, cardW * 0.84f, cardH * 0.88f, angle = -9f + i * 6f, accent = if (i == 3) BrassGoldBright else Color(0xFFBBA98E))
-                }
-                // Diamond pip on top card
-                val px = cx + cardW * 0.36f
-                val py = cy
-                val d = Path().apply {
-                    moveTo(px, py - 10f); lineTo(px + 8f, py); lineTo(px, py + 10f); lineTo(px - 8f, py); close()
-                }
-                drawPath(d, PieceCrimson)
-            }
-            CardGameType.WAR -> {
-                // Two clashing angled royal cards with crimson & brass battle crest
-                drawMiniCard(cx - cardW * 0.96f, cy - cardH * 0.44f, cardW * 0.88f, cardH * 0.88f, angle = -15f, accent = PieceCrimson)
-                drawMiniCard(cx + cardW * 0.08f, cy - cardH * 0.44f, cardW * 0.88f, cardH * 0.88f, angle = 15f, accent = BrassGoldBright)
-                // Central crimson & gold battle medallion
-                drawCircle(ParlorEspresso, 13f, Offset(cx, cy))
-                drawCircle(PieceCrimson, 11f, Offset(cx, cy))
-                drawCircle(BrassGoldBright, 11f, Offset(cx, cy), style = Stroke(2f))
-                // Crossed brass clash lines inside medallion
-                drawLine(BrassGoldBright, Offset(cx - 5f, cy - 5f), Offset(cx + 5f, cy + 5f), strokeWidth = 2.4f)
-                drawLine(BrassGoldBright, Offset(cx + 5f, cy - 5f), Offset(cx - 5f, cy + 5f), strokeWidth = 2.4f)
-            }
-            CardGameType.SPADES -> {
-                // Two crossed trick cards with prominent obsidian/gold Spade pip
-                drawMiniCard(cx - cardW * 0.8f, cy - cardH * 0.46f, cardW * 0.92f, cardH * 0.92f, angle = -12f)
-                drawMiniCard(cx - cardW * 0.12f, cy - cardH * 0.46f, cardW * 0.92f, cardH * 0.92f, angle = 10f, accent = BrassGoldBright)
-                // Spade glyph on right winning card
-                val sx = cx + cardW * 0.34f
-                val sy = cy - 2f
-                val sp = Path().apply {
-                    moveTo(sx, sy - 13f)
-                    cubicTo(sx + 13f, sy - 1f, sx + 11f, sy + 9f, sx, sy + 4f)
-                    cubicTo(sx - 11f, sy + 9f, sx - 13f, sy - 1f, sx, sy - 13f)
-                    close()
-                }
-                drawPath(sp, PieceObsidian)
-                drawRect(PieceObsidian, Offset(sx - 2.5f, sy + 3f), Size(5f, 8f))
-            }
-            CardGameType.GIN_RUMMY -> {
-                // Fanned 3-card crimson-heart Meld Run with emerald meld underline
-                val cw = cardW * 0.85f
-                val ch = cardH * 0.88f
-                for (i in 0..2) {
-                    val x = cx - cw * 0.95f + i * (cw * 0.48f)
-                    drawMiniCard(x, cy - ch * 0.52f, cw, ch, angle = (i - 1) * 7f, accent = EmeraldBaizeLight)
-                    drawCircle(PieceCrimson, 4.2f, Offset(x + cw * 0.5f, cy - 2f))
-                }
-                drawRoundRect(
-                    color = EmeraldBaizeLight,
-                    topLeft = Offset(cx - cw * 0.9f, cy + ch * 0.36f),
-                    size = Size(cw * 1.8f, 4.5f),
-                    cornerRadius = CornerRadius(3f, 3f)
-                )
-            }
-            CardGameType.CRIBBAGE -> {
-                // Carved walnut Cribbage pegboard with brass tracks & crimson/gold pegs
-                val bw = w * 0.90f
-                val bh = h * 0.58f
-                val bx = cx - bw / 2f
-                val by = cy - bh / 2f
-                drawRoundRect(WoodFrameInner, Offset(bx, by), Size(bw, bh), CornerRadius(14f, 14f))
-                drawRoundRect(BrassGoldBright, Offset(bx, by), Size(bw, bh), CornerRadius(14f, 14f), style = Stroke(2f))
-                val holes = 9
-                for (i in 0..holes) {
-                    val hx = bx + 12f + (i.toFloat() / holes) * (bw - 24f)
-                    drawCircle(WoodFrameOuter, 2.5f, Offset(hx, by + bh * 0.33f))
-                    drawCircle(WoodFrameOuter, 2.5f, Offset(hx, by + bh * 0.67f))
-                }
-                // Crimson & Gold pegs
-                drawCircle(PieceCrimson, 5.2f, Offset(bx + bw * 0.68f, by + bh * 0.33f))
-                drawCircle(BrassGoldBright, 2.2f, Offset(bx + bw * 0.68f, by + bh * 0.33f))
-                drawCircle(BrassGoldBright, 5.2f, Offset(bx + bw * 0.52f, by + bh * 0.67f))
-                drawCircle(ParlorEspresso, 2.0f, Offset(bx + bw * 0.52f, by + bh * 0.67f))
-            }
         }
     }
 }
