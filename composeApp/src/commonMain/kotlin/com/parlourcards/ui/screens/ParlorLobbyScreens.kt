@@ -26,20 +26,24 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.parlourcards.R
 import com.parlourcards.audio.ParlorMusicTrack
 import com.parlourcards.model.*
+import com.parlourcards.resources.Res
+import com.parlourcards.resources.choose_game_heading
+import com.parlourcards.resources.choose_rival_heading
+import com.parlourcards.resources.session_ledger
+import com.parlourcards.resources.table_customization
 import com.parlourcards.ui.components.GameCabinetCard
 import com.parlourcards.ui.components.ParlorHeroBanner
 import com.parlourcards.ui.components.RivalSelectorRow
 import com.parlourcards.ui.theme.*
 import com.parlourcards.viewmodel.ParlorUiState
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ParlorCabinetScreen(
@@ -75,7 +79,7 @@ fun ParlorCabinetScreen(
 
             item(span = { GridItemSpan(columns) }) {
                 Text(
-                    text = stringResource(R.string.choose_game_heading),
+                    text = stringResource(Res.string.choose_game_heading),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier
@@ -172,7 +176,7 @@ fun RivalsGalleryScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = stringResource(R.string.choose_rival_heading),
+                    text = stringResource(Res.string.choose_rival_heading),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -488,7 +492,7 @@ fun TableSettingsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = stringResource(R.string.table_customization),
+                    text = stringResource(Res.string.table_customization),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -743,7 +747,7 @@ private fun EveningLedgerCard(uiState: ParlorUiState) {
             ) {
                 Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
-                    text = stringResource(R.string.session_ledger),
+                    text = stringResource(Res.string.session_ledger),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )

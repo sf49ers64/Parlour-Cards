@@ -1,6 +1,5 @@
 package com.parlourcards.ui.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,19 +31,25 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.parlourcards.R
 import com.parlourcards.engine.*
 import com.parlourcards.model.*
+import com.parlourcards.platform.PlatformBackHandler
+import com.parlourcards.resources.Res
+import com.parlourcards.resources.cd_back_button
+import com.parlourcards.resources.cd_hint_button
+import com.parlourcards.resources.cd_restart_button
+import com.parlourcards.resources.cd_rules_button
+import com.parlourcards.resources.cd_undo_button
 import com.parlourcards.ui.cards.*
 import com.parlourcards.ui.theme.*
 import com.parlourcards.viewmodel.ActiveTableState
 import com.parlourcards.viewmodel.ParlorUiState
 import com.parlourcards.viewmodel.ParlorViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +69,7 @@ fun ActiveGameTableScreen(
         }
     }
 
-    BackHandler {
+    PlatformBackHandler {
         viewModel.exitToParlor()
     }
 
@@ -96,7 +101,7 @@ fun ActiveGameTableScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back_button),
+                            contentDescription = stringResource(Res.string.cd_back_button),
                             tint = WarmIvory
                         )
                     }
@@ -119,7 +124,7 @@ fun ActiveGameTableScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.Lightbulb,
-                                contentDescription = stringResource(R.string.cd_hint_button),
+                                contentDescription = stringResource(Res.string.cd_hint_button),
                                 tint = if (canHint) BrassGoldBright else WarmSand.copy(alpha = 0.35f)
                             )
                         }
@@ -134,7 +139,7 @@ fun ActiveGameTableScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Undo,
-                            contentDescription = stringResource(R.string.cd_undo_button),
+                            contentDescription = stringResource(Res.string.cd_undo_button),
                             tint = if (canUndo) WarmIvory else WarmSand.copy(alpha = 0.35f)
                         )
                     }
@@ -147,7 +152,7 @@ fun ActiveGameTableScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
-                            contentDescription = stringResource(R.string.cd_restart_button),
+                            contentDescription = stringResource(Res.string.cd_restart_button),
                             tint = WarmIvory
                         )
                     }
@@ -167,7 +172,7 @@ fun ActiveGameTableScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                            contentDescription = stringResource(R.string.cd_rules_button),
+                            contentDescription = stringResource(Res.string.cd_rules_button),
                             tint = BrassGoldBright
                         )
                     }

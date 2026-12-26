@@ -17,22 +17,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.parlorDataStore: DataStore<Preferences> by preferencesDataStore(name = "parlor_settings")
 
-data class ParlorSettings(
-    val darkParlorMode: Boolean = true,
-    val tableFinishId: String = "emerald",
-    val selectedRivalId: RivalId = RivalId.DUCHESS,
-    val difficulty: Difficulty = Difficulty.CLUB,
-    val playMode: PlayMode = PlayMode.VS_RIVAL,
-    val hapticsEnabled: Boolean = true,
-    val sfxEnabled: Boolean = true,
-    val musicEnabled: Boolean = true,
-    val musicTrack: ParlorMusicTrack = ParlorMusicTrack.EVENING_WALTZ,
-    val musicVolume: Float = 0.45f,
-    val fourColorDeck: Boolean = false,
-    val showBanter: Boolean = true
-)
-
-class ParlorPreferencesRepository(private val context: Context) {
+class ParlorPreferencesRepository(private val context: Context) : ParlorSettingsStore {
     private object Keys {
         val DARK_PARLOR = booleanPreferencesKey("dark_parlor_mode")
         val TABLE_FINISH = stringPreferencesKey("table_finish_id")
@@ -48,7 +33,7 @@ class ParlorPreferencesRepository(private val context: Context) {
         val SHOW_BANTER = booleanPreferencesKey("show_banter")
     }
 
-    val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
+    override val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
         ParlorSettings(
             darkParlorMode = prefs[Keys.DARK_PARLOR] ?: true,
             tableFinishId = prefs[Keys.TABLE_FINISH] ?: "emerald",
@@ -69,54 +54,54 @@ class ParlorPreferencesRepository(private val context: Context) {
         )
     }
 
-    suspend fun setDarkParlorMode(enabled: Boolean) {
+    override suspend fun setDarkParlorMode(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.DARK_PARLOR] = enabled }
     }
 
-    suspend fun setTableFinish(finishId: String) {
+    override suspend fun setTableFinish(finishId: String) {
         context.parlorDataStore.edit { it[Keys.TABLE_FINISH] = finishId }
     }
 
-    suspend fun setSelectedRival(rival: RivalId) {
+    override suspend fun setSelectedRival(rival: RivalId) {
         context.parlorDataStore.edit {
             it[Keys.SELECTED_RIVAL] = rival.id
             it[Keys.DIFFICULTY] = rival.defaultDifficulty.name
         }
     }
 
-    suspend fun setDifficulty(difficulty: Difficulty) {
+    override suspend fun setDifficulty(difficulty: Difficulty) {
         context.parlorDataStore.edit { it[Keys.DIFFICULTY] = difficulty.name }
     }
 
-    suspend fun setPlayMode(mode: PlayMode) {
+    override suspend fun setPlayMode(mode: PlayMode) {
         context.parlorDataStore.edit { it[Keys.PLAY_MODE] = mode.name }
     }
 
-    suspend fun setHapticsEnabled(enabled: Boolean) {
+    override suspend fun setHapticsEnabled(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.HAPTICS] = enabled }
     }
 
-    suspend fun setSfxEnabled(enabled: Boolean) {
+    override suspend fun setSfxEnabled(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.SFX_ENABLED] = enabled }
     }
 
-    suspend fun setMusicEnabled(enabled: Boolean) {
+    override suspend fun setMusicEnabled(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.MUSIC_ENABLED] = enabled }
     }
 
-    suspend fun setMusicTrack(track: ParlorMusicTrack) {
+    override suspend fun setMusicTrack(track: ParlorMusicTrack) {
         context.parlorDataStore.edit { it[Keys.MUSIC_TRACK] = track.id }
     }
 
-    suspend fun setMusicVolume(volume: Float) {
+    override suspend fun setMusicVolume(volume: Float) {
         context.parlorDataStore.edit { it[Keys.MUSIC_VOLUME] = volume.coerceIn(0f, 1f) }
     }
 
-    suspend fun setFourColorDeck(enabled: Boolean) {
+    override suspend fun setFourColorDeck(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.FOUR_COLOR_DECK] = enabled }
     }
 
-    suspend fun setShowBanter(enabled: Boolean) {
+    override suspend fun setShowBanter(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.SHOW_BANTER] = enabled }
     }
 }

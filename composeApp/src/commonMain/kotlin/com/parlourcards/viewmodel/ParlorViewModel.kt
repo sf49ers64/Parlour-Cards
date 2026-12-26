@@ -1,13 +1,12 @@
 package com.parlourcards.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parlourcards.audio.ParlorAudioEngine
 import com.parlourcards.audio.ParlorMusicTrack
 import com.parlourcards.audio.ParlorSfx
-import com.parlourcards.audio.ParlorSoundEngine
-import com.parlourcards.data.ParlorPreferencesRepository
 import com.parlourcards.data.ParlorSettings
+import com.parlourcards.data.ParlorSettingsStore
 import com.parlourcards.engine.*
 import com.parlourcards.model.*
 import kotlinx.coroutines.Dispatchers
@@ -109,9 +108,10 @@ data class ParlorUiState(
         }
 }
 
-class ParlorViewModel(application: Application) : AndroidViewModel(application) {
-    private val preferencesRepository = ParlorPreferencesRepository(application.applicationContext)
-    private val soundEngine = ParlorSoundEngine()
+class ParlorViewModel(
+    private val preferencesRepository: ParlorSettingsStore,
+    private val soundEngine: ParlorAudioEngine
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ParlorUiState())
     val uiState: StateFlow<ParlorUiState> = _uiState.asStateFlow()
@@ -779,7 +779,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     companion object {
-        internal data class AiStepResult(
+        data class AiStepResult(
             val nextTable: ActiveTableState,
             val notable: Boolean,
             val sfx: ParlorSfx,
@@ -787,7 +787,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
             val revealsHiddenCards: Boolean = false
         )
 
-        internal fun executeAiStep(
+        fun executeAiStep(
             active: ActiveTableState,
             difficulty: Difficulty
         ): AiStepResult = when (active) {

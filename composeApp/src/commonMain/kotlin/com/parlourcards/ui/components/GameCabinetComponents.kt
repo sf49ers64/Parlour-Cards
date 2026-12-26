@@ -17,18 +17,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.parlourcards.R
 import com.parlourcards.model.CardGameType
 import com.parlourcards.model.RivalId
 import com.parlourcards.model.SessionTally
+import com.parlourcards.resources.Res
+import com.parlourcards.resources.app_name
+import com.parlourcards.resources.cd_hero_banner
+import com.parlourcards.resources.img_parlor_cards_hero_1797225250444
 import com.parlourcards.ui.theme.*
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ParlorHeroBanner(
@@ -50,8 +53,8 @@ fun ParlorHeroBanner(
                 .height(176.dp)
         ) {
             Image(
-                painter = painterResource(id = R.drawable.img_parlor_cards_hero_1797225250444),
-                contentDescription = stringResource(R.string.cd_hero_banner),
+                painter = painterResource(Res.drawable.img_parlor_cards_hero_1797225250444),
+                contentDescription = stringResource(Res.string.cd_hero_banner),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -97,7 +100,7 @@ fun ParlorHeroBanner(
                 }
 
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = stringResource(Res.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     color = WarmIvory
                 )
@@ -225,7 +228,7 @@ fun GameCabinetCard(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(id = game.thumbnailRes),
+                    painter = painterResource(game.thumbnailRes),
                     contentDescription = "${game.title} illustration",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

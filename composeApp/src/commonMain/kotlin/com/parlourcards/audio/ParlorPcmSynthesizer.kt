@@ -1,289 +1,18 @@
 package com.parlourcards.audio
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
-import kotlinx.coroutines.*
-import kotlinx.coroutines.sync.Semaphore
-import java.util.Collections
 import kotlin.math.*
 
-enum class ParlorSfx {
-    CARD_SHUFFLE,
-    CARD_DEAL,
-    CARD_SNAP,
-    CARD_FLIP,
-    BOOK_OR_TRICK,
-    WILD_OR_BONUS,
-    HINT_CHIME,
-    UNDO_TAP,
-    VICTORY_FANFARE,
-    DEFEAT_CADENCE,
-    DRAW_CADENCE
-}
-
-enum class ParlorMusicTrack(val id: String, val displayName: String, val subtitle: String) {
-    EVENING_WALTZ(
-        id = "waltz",
-        displayName = "Evening Waltz",
-        subtitle = "Warm felt-piano chamber 3/4"
-    ),
-    FIRESIDE_PARLOR(
-        id = "parlor",
-        displayName = "Fireside Ragtime",
-        subtitle = "Breezy vintage Parlour swing"
-    );
-
-    companion object {
-        fun fromId(id: String): ParlorMusicTrack = entries.find { it.id == id } ?: EVENING_WALTZ
-    }
-}
-
 /**
- * Pure-Kotlin procedural audio engine for Parlor Classics.
- * Synthesizes crisp linen card shuffles, deals, flips, and baize-table snaps alongside
- * looping cozy parlor chamber music using Android AudioTrack with zero external audio assets.
+ * Pure-Kotlin procedural PCM synthesizer for Parlour Cards.
+ * Generates tactile cardstock SFX and looping chamber piano tracks for both Android AudioTrack
+ * and browser Web Audio API with zero external audio assets.
  */
-class ParlorSoundEngine {
-    companion object {
-        private const val MAX_CONCURRENT_SFX = 6
-    }
-
-    private val sampleRate = 22050
-    private val engineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO) // audio threads block on playback; keep them off the game/AI pool
-    private val sfxVoices = Semaphore(permits = MAX_CONCURRENT_SFX)
-    private val activeSfxTracks = Collections.synchronizedSet(mutableSetOf<AudioTrack>())
-
-    @Volatile
-    private var sfxEnabled: Boolean = true
-    @Volatile
-    private var musicEnabled: Boolean = true
-    @Volatile
-    private var musicVolume: Float = 0.45f
-    @Volatile
-    private var currentTrack: ParlorMusicTrack = ParlorMusicTrack.EVENING_WALTZ
-    @Volatile
-    private var appInForeground: Boolean = true
-
-    private var musicJob: Job? = null
-    private var activeMusicTrack: AudioTrack? = null
-    private val sfxCache = HashMap<ParlorSfx, ShortArray>()
-    private val trackCache = HashMap<ParlorMusicTrack, ShortArray>()
-    private val lock = Any()
-
-    init {
-        engineScope.launch {
-            ParlorSfx.entries.forEach { sfx ->
-                synchronized(sfxCache) {
-                    if (!sfxCache.containsKey(sfx)) {
-                        sfxCache[sfx] = synthesizeSfx(sfx)
-                    }
-                }
-            }
-        }
-    }
-
-    fun updateSettings(
-        sfxEnabled: Boolean,
-        musicEnabled: Boolean,
-        track: ParlorMusicTrack,
-        volume: Float
-    ) {
-        val trackChanged = this.currentTrack != track
-        val musicToggled = this.musicEnabled != musicEnabled
-        this.sfxEnabled = sfxEnabled
-        this.musicEnabled = musicEnabled
-        this.currentTrack = track
-        this.musicVolume = volume.coerceIn(0f, 1f)
-
-        synchronized(lock) {
-            activeMusicTrack?.setVolume(this.musicVolume)
-        }
-
-        if (!musicEnabled || !appInForeground) {
-            stopMusicInternal()
-        } else if (trackChanged || musicToggled || musicJob?.isActive != true) {
-            startMusicInternal()
-        }
-    }
-
-    fun onForegroundChanged(inForeground: Boolean) {
-        appInForeground = inForeground
-        if (inForeground && musicEnabled) {
-            startMusicInternal()
-        } else {
-            stopMusicInternal()
-        }
-    }
-
-    fun playSfx(sfx: ParlorSfx) {
-        if (!sfxEnabled) return
-        if (!sfxVoices.tryAcquire()) return
-        engineScope.launch {
-            try {
-                val pcm = synchronized(sfxCache) {
-                    sfxCache.getOrPut(sfx) { synthesizeSfx(sfx) }
-                }
-                playOneShotPcm(pcm, volume = 0.84f)
-            } finally {
-                sfxVoices.release()
-            }
-        }
-    }
-
-    fun release() {
-        stopMusicInternal()
-        synchronized(activeSfxTracks) {
-            activeSfxTracks.forEach { track ->
-                try {
-                    track.stop()
-                    track.release()
-                } catch (_: Throwable) {
-                }
-            }
-            activeSfxTracks.clear()
-        }
-        engineScope.cancel()
-    }
-
-    private fun startMusicInternal() {
-        stopMusicInternal()
-        val trackToPlay = currentTrack
-        musicJob = engineScope.launch {
-            val loopPcm = synchronized(trackCache) {
-                trackCache.getOrPut(trackToPlay) { synthesizeMusicLoop(trackToPlay) }
-            }
-            if (!isActive || !musicEnabled || !appInForeground) return@launch
-
-            val minBuf = AudioTrack.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            ).coerceAtLeast(4096)
-
-            val audioTrack = try {
-                AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_GAME)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .build()
-                    )
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(sampleRate)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build()
-                    )
-                    .setBufferSizeInBytes(minBuf * 2)
-                    .setTransferMode(AudioTrack.MODE_STREAM)
-                    .build()
-            } catch (_: Throwable) {
-                return@launch
-            }
-
-            synchronized(lock) {
-                activeMusicTrack = audioTrack
-            }
-
-            try {
-                audioTrack.setVolume(musicVolume)
-                audioTrack.play()
-                val chunkSize = 2048
-                var offset = 0
-                while (isActive && musicEnabled && appInForeground) {
-                    val count = minOf(chunkSize, loopPcm.size - offset)
-                    val written = audioTrack.write(loopPcm, offset, count)
-                    if (written <= 0) break
-                    offset += written
-                    if (offset >= loopPcm.size) offset = 0
-                }
-            } catch (_: Throwable) {
-                // Gracefully ignore audio teardown exceptions on background/emulator
-            } finally {
-                try {
-                    audioTrack.pause()
-                    audioTrack.flush()
-                    audioTrack.stop()
-                    audioTrack.release()
-                } catch (_: Throwable) {
-                }
-                synchronized(lock) {
-                    if (activeMusicTrack === audioTrack) activeMusicTrack = null
-                }
-            }
-        }
-    }
-
-    private fun stopMusicInternal() {
-        musicJob?.cancel()
-        musicJob = null
-        synchronized(lock) {
-            activeMusicTrack?.let { track ->
-                try {
-                    track.pause()
-                    track.flush()
-                } catch (_: Throwable) {
-                }
-            }
-        }
-    }
-
-    private suspend fun playOneShotPcm(pcm: ShortArray, volume: Float) {
-        val byteSize = (pcm.size * 2).coerceAtLeast(
-            AudioTrack.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            )
-        )
-        val track = try {
-            AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_GAME)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(sampleRate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build()
-                )
-                .setBufferSizeInBytes(byteSize)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .build()
-        } catch (_: Throwable) {
-            return
-        }
-
-        activeSfxTracks.add(track)
-        try {
-            track.write(pcm, 0, pcm.size)
-            track.setVolume(volume)
-            track.play()
-            val durationMs = ((pcm.size.toLong() * 1000L) / sampleRate) + 45L
-            delay(durationMs)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (_: Throwable) {
-        } finally {
-            if (activeSfxTracks.remove(track)) {
-                try {
-                    track.stop()
-                    track.release()
-                } catch (_: Throwable) {
-                }
-            }
-        }
-    }
+object ParlorPcmSynthesizer {
+    const val SAMPLE_RATE: Int = 22050
 
     // --- PROCEDURAL CARD-TABLE SOUND EFFECTS ---
 
-    private fun synthesizeSfx(sfx: ParlorSfx): ShortArray = when (sfx) {
+    fun synthesizeSfx(sfx: ParlorSfx): ShortArray = when (sfx) {
         ParlorSfx.CARD_SHUFFLE -> renderBuffer(0.56f) { buf ->
             // Classic riffle bridge cascade: 16 accelerating crisp cardstock flicks + deck square-up tap
             var t = 0.015f
@@ -366,7 +95,7 @@ class ParlorSoundEngine {
 
     // --- PROCEDURAL PARLOR BACKGROUND MUSIC LOOPS ---
 
-    private fun synthesizeMusicLoop(track: ParlorMusicTrack): ShortArray = when (track) {
+    fun synthesizeMusicLoop(track: ParlorMusicTrack): ShortArray = when (track) {
         ParlorMusicTrack.EVENING_WALTZ -> synthesizeEveningWaltz()
         ParlorMusicTrack.FIRESIDE_PARLOR -> synthesizeFiresideParlor()
     }
@@ -378,7 +107,7 @@ class ParlorSoundEngine {
         val beatSec = 0.485f
         val bars = 16
         val totalSec = bars * 3 * beatSec
-        val buf = FloatArray((totalSec * sampleRate).toInt())
+        val buf = FloatArray((totalSec * SAMPLE_RATE).toInt())
 
         val chords = listOf(
             53 to listOf(60, 65, 69),
@@ -442,7 +171,7 @@ class ParlorSoundEngine {
         val beatSec = 0.34f
         val bars = 16
         val totalSec = bars * 4 * beatSec
-        val buf = FloatArray((totalSec * sampleRate).toInt())
+        val buf = FloatArray((totalSec * SAMPLE_RATE).toInt())
 
         val progression = listOf(
             48 to listOf(60, 64, 67),
@@ -505,7 +234,7 @@ class ParlorSoundEngine {
     private data class Quad(val bar: Int, val beat: Float, val midi: Int, val dur: Float)
 
     private fun renderBuffer(durationSec: Float, block: (FloatArray) -> Unit): ShortArray {
-        val buf = FloatArray((durationSec * sampleRate).toInt().coerceAtLeast(1))
+        val buf = FloatArray((durationSec * SAMPLE_RATE).toInt().coerceAtLeast(1))
         block(buf)
         return floatToPcm16(buf)
     }
@@ -521,14 +250,14 @@ class ParlorSoundEngine {
         centerHz: Float,
         seed: Int
     ) {
-        val start = (startSec * sampleRate).toInt()
-        val len = (durationSec * sampleRate).toInt().coerceAtLeast(1)
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (durationSec * SAMPLE_RATE).toInt().coerceAtLeast(1)
         var rng = seed * 1664525 + 1013904223
         var prevIn = 0f
         var hpOut = 0f
         var lpOut = 0f
         val hpAlpha = 0.78f
-        val lpAlpha = (centerHz / (sampleRate * 0.45f)).coerceIn(0.18f, 0.85f)
+        val lpAlpha = (centerHz / (SAMPLE_RATE * 0.45f)).coerceIn(0.18f, 0.85f)
 
         for (i in 0 until len) {
             val idx = start + i
@@ -540,7 +269,7 @@ class ParlorSoundEngine {
             prevIn = white
             lpOut += lpAlpha * (hpOut - lpOut)
 
-            val t = i.toFloat() / sampleRate
+            val t = i.toFloat() / SAMPLE_RATE
             val env = minOf(1f, t / 0.0022f) * exp(-t * (5.2f / durationSec))
             val paperBody = 0.22f * sin(2.0 * PI * centerHz * 0.42 * t).toFloat()
             buf[idx] += (lpOut * 1.45f + paperBody) * env * amp
@@ -557,8 +286,8 @@ class ParlorSoundEngine {
         amp: Float,
         seed: Int
     ) {
-        val start = (startSec * sampleRate).toInt()
-        val len = (durationSec * sampleRate).toInt().coerceAtLeast(1)
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (durationSec * SAMPLE_RATE).toInt().coerceAtLeast(1)
         var rng = seed * 1103515245 + 12345
         var prev = 0f
         var hp = 0f
@@ -590,12 +319,12 @@ class ParlorSoundEngine {
      * Soft damped felt-table thump beneath a card snap or deck tap.
      */
     private fun addFeltThump(buf: FloatArray, startSec: Float, baseFreq: Float, amp: Float, decay: Float) {
-        val start = (startSec * sampleRate).toInt()
-        val len = (0.075f * sampleRate).toInt()
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (0.075f * SAMPLE_RATE).toInt()
         for (i in 0 until len) {
             val idx = start + i
             if (idx !in buf.indices) continue
-            val t = i.toFloat() / sampleRate
+            val t = i.toFloat() / SAMPLE_RATE
             val env = exp(-t * decay) * minOf(1f, t * 800f)
             val freq = baseFreq * (1f + 0.28f * exp(-t * 110f))
             val body = sin(2.0 * PI * freq * t)
@@ -604,12 +333,12 @@ class ParlorSoundEngine {
     }
 
     private fun addBrassChime(buf: FloatArray, startSec: Float, freq: Float, amp: Float) {
-        val start = (startSec * sampleRate).toInt()
-        val len = (0.10f * sampleRate).toInt()
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = (0.10f * SAMPLE_RATE).toInt()
         for (i in 0 until len) {
             val idx = start + i
             if (idx !in buf.indices) continue
-            val t = i.toFloat() / sampleRate
+            val t = i.toFloat() / SAMPLE_RATE
             val env = exp(-t * 42f) * minOf(1f, t * 1400f)
             val tone = sin(2.0 * PI * freq * t) + 0.42 * sin(2.0 * PI * freq * 2.71 * t)
             buf[idx] += (tone * env * amp).toFloat()
@@ -617,12 +346,12 @@ class ParlorSoundEngine {
     }
 
     private fun addFeltNote(buf: FloatArray, startSec: Float, freq: Float, duration: Float, amp: Float) {
-        val start = (startSec * sampleRate).toInt()
-        val len = ((duration + 0.08f) * sampleRate).toInt()
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = ((duration + 0.08f) * SAMPLE_RATE).toInt()
         for (i in 0 until len) {
             val idx = start + i
             if (idx !in buf.indices) continue
-            val t = i.toFloat() / sampleRate
+            val t = i.toFloat() / SAMPLE_RATE
             val attack = minOf(1f, t / 0.014f)
             val release = if (t > duration) maxOf(0f, 1f - (t - duration) / 0.08f) else 1f
             val decay = exp(-t * 2.8f)
@@ -635,12 +364,12 @@ class ParlorSoundEngine {
     }
 
     private fun addWarmBass(buf: FloatArray, startSec: Float, freq: Float, duration: Float, amp: Float) {
-        val start = (startSec * sampleRate).toInt()
-        val len = ((duration + 0.08f) * sampleRate).toInt()
+        val start = (startSec * SAMPLE_RATE).toInt()
+        val len = ((duration + 0.08f) * SAMPLE_RATE).toInt()
         for (i in 0 until len) {
             val idx = start + i
             if (idx !in buf.indices) continue
-            val t = i.toFloat() / sampleRate
+            val t = i.toFloat() / SAMPLE_RATE
             val attack = minOf(1f, t / 0.018f)
             val release = if (t > duration) maxOf(0f, 1f - (t - duration) / 0.08f) else 1f
             val env = attack * release * exp(-t * 2.1f)
@@ -650,7 +379,7 @@ class ParlorSoundEngine {
     }
 
     private fun normalizeAndCrossfadeLoop(buf: FloatArray): ShortArray {
-        val fadeSamples = (0.04f * sampleRate).toInt().coerceAtMost(buf.size / 10)
+        val fadeSamples = (0.04f * SAMPLE_RATE).toInt().coerceAtMost(buf.size / 10)
         for (i in 0 until fadeSamples) {
             val g = i.toFloat() / fadeSamples
             buf[i] *= g

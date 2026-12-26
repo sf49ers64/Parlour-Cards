@@ -1,0 +1,147 @@
+@file:OptIn(ExperimentalComposeUiApi::class, ExperimentalWasmJsInterop::class)
+
+package com.parlourcards
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.window.ComposeViewport
+import com.parlourcards.audio.WebParlorSoundEngine
+import com.parlourcards.data.BrowserSettingsStore
+import com.parlourcards.viewmodel.ParlorViewModel
+import kotlin.js.ExperimentalWasmJsInterop
+
+private fun jsHideLoader(): Unit = js(
+    """
+    (() => {
+        const el = document.getElementById('parlor-loader');
+        if (el) {
+            el.classList.add('hidden');
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+        }
+    })()
+    """
+)
+
+private fun jsAddVisibilityListener(onChange: (Boolean) -> Unit): Unit = js(
+    """
+    (() => {
+        document.addEventListener('visibilitychange', () => {
+            onChange(!document.hidden);
+        });
+    })()
+    """
+)
+
+private fun jsAddUnlockListeners(onUnlock: () -> Unit): Unit = js(
+    """
+    (() => {
+        const handler = () => { onUnlock(); };
+        window.addEventListener('pointerdown', handler, { passive: true });
+        window.addEventListener('keydown', handler, { passive: true });
+    })()
+    """
+)
+
+/**
+ * Prevents stylus (S-Pen) hover/tap gestures from shifting or scrolling the browser viewport:
+ * - Injects touch-action: none and overscroll-behavior: none inside Compose's Shadow DOM.
+ * - Drops hovering pen pointermoves before Compose treats them as active touch drags.
+ * - Keeps outer window scroll pinned at (0, 0).
+ */
+private fun jsInstallStylusViewportGuards(): Unit = js(
+    """
+    (() => {
+        const injectIntoShadow = (shadow) => {
+            if (!shadow || shadow.getElementById('parlor-stylus-guard-style')) return;
+            const style = document.createElement('style');
+            style.id = 'parlor-stylus-guard-style';
+            style.textContent = `
+                :host, *, canvas {
+                    touch-action: none !important;
+                    overscroll-behavior: none !important;
+                    -webkit-user-select: none !important;
+                    user-select: none !important;
+                    -webkit-touch-callout: none !important;
+                    -webkit-tap-highlight-color: transparent !important;
+                }
+            `;
+            shadow.appendChild(style);
+        };
+        const scanShadows = () => {
+            const root = document.getElementById('compose-root');
+            if (!root) return;
+            if (root.shadowRoot) injectIntoShadow(root.shadowRoot);
+            root.querySelectorAll('*').forEach((el) => {
+                if (el.shadowRoot) injectIntoShadow(el.shadowRoot);
+            });
+        };
+        scanShadows();
+        setTimeout(scanShadows, 250);
+        setTimeout(scanShadows, 1000);
+
+        const activePenIds = new Set();
+        window.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'pen') activePenIds.add(e.pointerId);
+        }, { capture: true, passive: true });
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'pen' && !activePenIds.has(e.pointerId)) {
+                e.stopImmediatePropagation();
+                if (e.cancelable) e.preventDefault();
+            }
+        }, { capture: true, passive: false });
+        const clearPenId = (e) => {
+            if (e.pointerType === 'pen') {
+                activePenIds.delete(e.pointerId);
+            }
+        };
+        window.addEventListener('pointerup', clearPenId, { capture: true, passive: true });
+        window.addEventListener('pointercancel', clearPenId, { capture: true, passive: true });
+        window.addEventListener('blur', () => activePenIds.clear(), { passive: true });
+
+        const preventPenDefault = (e) => {
+            if (e.pointerType === 'pen' && e.cancelable) {
+                e.preventDefault();
+            }
+        };
+        const root = document.getElementById('compose-root') || window;
+        root.addEventListener('pointerdown', preventPenDefault, { passive: false });
+        root.addEventListener('pointermove', preventPenDefault, { passive: false });
+        root.addEventListener('pointerup', preventPenDefault, { passive: false });
+        root.addEventListener('dragstart', (e) => {
+            if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        root.addEventListener('touchmove', (e) => {
+            if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        window.addEventListener('scroll', () => {
+            if (window.scrollX !== 0 || window.scrollY !== 0) {
+                window.scrollTo(0, 0);
+            }
+        }, { passive: true });
+    })()
+    """
+)
+
+fun main() {
+    val settingsStore = BrowserSettingsStore()
+    val soundEngine = WebParlorSoundEngine()
+    val viewModel = ParlorViewModel(
+        preferencesRepository = settingsStore,
+        soundEngine = soundEngine
+    )
+
+    jsAddVisibilityListener { visible ->
+        viewModel.onAppForegroundChanged(visible)
+    }
+    jsAddUnlockListeners {
+        soundEngine.unlockAudio()
+    }
+
+    ComposeViewport(viewportContainerId = "compose-root") {
+        LaunchedEffect(Unit) {
+            jsInstallStylusViewportGuards()
+            jsHideLoader()
+        }
+        ParlorClassicsApp(viewModel = viewModel)
+    }
+}

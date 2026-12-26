@@ -5,7 +5,7 @@ plugins {
 
 android {
   namespace = "com.parlourcards"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "com.parlourcards"
@@ -67,6 +67,7 @@ android {
 }
 
 dependencies {
+  implementation(project(":composeApp"))
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)

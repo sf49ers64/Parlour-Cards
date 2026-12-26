@@ -41,7 +41,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew :app:testDebugUnitTest
 
       - name: Decode signing keystore
         id: keystore
@@ -63,11 +63,11 @@ jobs:
           KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew :app:assembleRelease
 
       - name: Build Debug APK (unsigned PR fallback)
         if: steps.keystore.outputs.available != 'true'
-        run: ./gradlew assembleDebug
+        run: ./gradlew :app:assembleDebug
 
       - name: Prepare APK artifact
         id: apk

@@ -1,7 +1,16 @@
 package com.parlourcards.model
 
-import androidx.annotation.DrawableRes
-import com.parlourcards.R
+import com.parlourcards.resources.Res
+import com.parlourcards.resources.img_rival_captain_1797222828736
+import com.parlourcards.resources.img_rival_duchess_1797222828540
+import com.parlourcards.resources.img_rival_professor_1797222827787
+import com.parlourcards.resources.img_thumb_crazy_eights
+import com.parlourcards.resources.img_thumb_cribbage
+import com.parlourcards.resources.img_thumb_gin_rummy
+import com.parlourcards.resources.img_thumb_go_fish
+import com.parlourcards.resources.img_thumb_spades
+import com.parlourcards.resources.img_thumb_war
+import org.jetbrains.compose.resources.DrawableResource
 
 enum class CardGameType(
     val id: String,
@@ -11,7 +20,7 @@ enum class CardGameType(
     val category: String,
     val estimatedMinutes: String,
     val deckDescriptor: String,
-    @DrawableRes val thumbnailRes: Int
+    val thumbnailRes: DrawableResource
 ) {
     CRAZY_EIGHTS(
         id = "crazy_eights",
@@ -21,7 +30,7 @@ enum class CardGameType(
         category = "Shedding Classic",
         estimatedMinutes = "3–5 min",
         deckDescriptor = "52-Card Deck",
-        thumbnailRes = R.drawable.img_thumb_crazy_eights
+        thumbnailRes = Res.drawable.img_thumb_crazy_eights
     ),
     GO_FISH(
         id = "go_fish",
@@ -31,7 +40,7 @@ enum class CardGameType(
         category = "Classic Parlour",
         estimatedMinutes = "4–6 min",
         deckDescriptor = "7-Card Deal",
-        thumbnailRes = R.drawable.img_thumb_go_fish
+        thumbnailRes = Res.drawable.img_thumb_go_fish
     ),
     WAR(
         id = "war",
@@ -41,7 +50,7 @@ enum class CardGameType(
         category = "Classic Duel",
         estimatedMinutes = "3–6 min",
         deckDescriptor = "26-Card Split",
-        thumbnailRes = R.drawable.img_thumb_war
+        thumbnailRes = Res.drawable.img_thumb_war
     ),
     SPADES(
         id = "spades",
@@ -51,7 +60,7 @@ enum class CardGameType(
         category = "Trick-Taking",
         estimatedMinutes = "5–8 min",
         deckDescriptor = "13-Card Hand",
-        thumbnailRes = R.drawable.img_thumb_spades
+        thumbnailRes = Res.drawable.img_thumb_spades
     ),
     GIN_RUMMY(
         id = "gin_rummy",
@@ -61,7 +70,7 @@ enum class CardGameType(
         category = "Meld Classic",
         estimatedMinutes = "6–10 min",
         deckDescriptor = "10-Card Hand",
-        thumbnailRes = R.drawable.img_thumb_gin_rummy
+        thumbnailRes = Res.drawable.img_thumb_gin_rummy
     ),
     CRIBBAGE(
         id = "cribbage",
@@ -71,7 +80,7 @@ enum class CardGameType(
         category = "Grand Classic",
         estimatedMinutes = "6–10 min",
         deckDescriptor = "61-Pt Sprint",
-        thumbnailRes = R.drawable.img_thumb_cribbage
+        thumbnailRes = Res.drawable.img_thumb_cribbage
     )
 }
 
@@ -94,7 +103,7 @@ enum class RivalId(
     val signatureGame: CardGameType,
     val defaultDifficulty: Difficulty,
     val bio: String,
-    @DrawableRes val portraitRes: Int,
+    val portraitRes: DrawableResource,
     val greetings: List<String>,
     val playerGoodMoveQuips: List<String>,
     val rivalGoodMoveQuips: List<String>,
@@ -112,7 +121,7 @@ enum class RivalId(
         signatureGame = CardGameType.GO_FISH,
         defaultDifficulty = Difficulty.NOVICE,
         bio = "A hearty retired navigator who mastered every deck game by brass lantern light across the seven seas.",
-        portraitRes = R.drawable.img_rival_captain_1797222828736,
+        portraitRes = Res.drawable.img_rival_captain_1797222828736,
         greetings = listOf(
             "Ahoy! Cut the deck and pull up a chair—let's deal!",
             "Steady as she goes—freshly shuffled cards and fair winds!",
@@ -158,7 +167,7 @@ enum class RivalId(
         signatureGame = CardGameType.GIN_RUMMY,
         defaultDifficulty = Difficulty.CLUB,
         bio = "Undefeated three winters running at the Grand Drawing Room. Sharp memory, sharper melds.",
-        portraitRes = R.drawable.img_rival_duchess_1797222828540,
+        portraitRes = Res.drawable.img_rival_duchess_1797222828540,
         greetings = listOf(
             "Delightful—the tea is poured and the deck is cut.",
             "I do hope you've brought your finest card sense tonight.",
@@ -204,7 +213,7 @@ enum class RivalId(
         signatureGame = CardGameType.CRIBBAGE,
         defaultDifficulty = Difficulty.MASTER,
         bio = "Author of seven volumes on probability and Parlour classics. Speaks gently, counts every card.",
-        portraitRes = R.drawable.img_rival_professor_1797222827787,
+        portraitRes = Res.drawable.img_rival_professor_1797222827787,
         greetings = listOf(
             "Splendid! Nothing sharpens the intellect like a classic deck.",
             "Adjusting my spectacles—fifteen-two, let the cards fall!",

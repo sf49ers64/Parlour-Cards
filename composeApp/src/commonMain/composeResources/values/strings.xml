@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Parlour - Cards</string>
+    <string name="launcher_name">Cards</string>
+    <string name="parlor_subtitle">Classic Parlour Card Games</string>
+    <string name="tab_parlor">Parlour</string>
+    <string name="tab_rivals">Rivals</string>
+    <string name="tab_rules">Rulebook</string>
+    <string name="tab_settings">Table</string>
+    <string name="action_play_now">Deal Now</string>
+    <string name="action_new_match">New Deal</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_hint">Hint</string>
+    <string name="action_rules">Rules</string>
+    <string name="action_back">Back to Parlour</string>
+    <string name="action_rematch">Deal Again</string>
+    <string name="mode_vs_ai">vs. Rival</string>
+    <string name="mode_pass_and_play">Pass &amp; Play</string>
+    <string name="difficulty_novice">Novice</string>
+    <string name="difficulty_club">Club</string>
+    <string name="difficulty_master">Master</string>
+    <string name="choose_game_heading">The Card Cabinet</string>
+    <string name="choose_rival_heading">Parlour Opponents</string>
+    <string name="session_ledger">Evening Ledger</string>
+    <string name="wins_label">Wins</string>
+    <string name="draws_label">Draws</string>
+    <string name="losses_label">Losses</string>
+    <string name="table_customization">Card Table Finishes</string>
+    <string name="cd_hero_banner">Vintage wooden parlour card table with fanned playing cards, cribbage board, and brass oil lamp</string>
+    <string name="cd_rival_portrait">Opponent portrait</string>
+    <string name="cd_back_button">Return to card parlour</string>
+    <string name="cd_rules_button">Open card game rulebook</string>
+    <string name="cd_undo_button">Undo last play</string>
+    <string name="cd_hint_button">Show suggested card play</string>
+    <string name="cd_restart_button">Shuffle and deal a fresh hand</string>
+    <string name="cd_sound_toggle">Toggle card table haptics</string>
+</resources>
