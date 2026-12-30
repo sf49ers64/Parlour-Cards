@@ -3,7 +3,7 @@ package com.parlourcards.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parlourcards.audio.ParlorAudioEngine
-import com.parlourcards.audio.ParlorMusicTrack
+import com.parlourcards.audio.ParlorMusicScene
 import com.parlourcards.audio.ParlorSfx
 import com.parlourcards.data.ParlorSettings
 import com.parlourcards.data.ParlorSettingsStore
@@ -128,7 +128,6 @@ class ParlorViewModel(
                 soundEngine.updateSettings(
                     sfxEnabled = settings.sfxEnabled,
                     musicEnabled = settings.musicEnabled,
-                    track = settings.musicTrack,
                     volume = settings.musicVolume
                 )
             }
@@ -187,10 +186,6 @@ class ParlorViewModel(
         viewModelScope.launch { preferencesRepository.setMusicEnabled(enabled) }
     }
 
-    fun setMusicTrack(track: ParlorMusicTrack) {
-        viewModelScope.launch { preferencesRepository.setMusicTrack(track) }
-    }
-
     fun setMusicVolume(volume: Float) {
         viewModelScope.launch { preferencesRepository.setMusicVolume(volume) }
     }
@@ -234,6 +229,7 @@ class ParlorViewModel(
         } else {
             "Pass the table between Player 1 and Player 2 — hands stay private!"
         }
+        soundEngine.setScene(ParlorMusicScene.GAMEPLAY, pickFreshGameplayTrack = true)
         _uiState.update {
             it.copy(
                 activeTable = initial,
@@ -285,6 +281,7 @@ class ParlorViewModel(
 
     fun exitToParlor() {
         cancelPendingJobs()
+        soundEngine.setScene(ParlorMusicScene.MAIN_MENU)
         _uiState.update {
             it.copy(
                 activeTable = null,

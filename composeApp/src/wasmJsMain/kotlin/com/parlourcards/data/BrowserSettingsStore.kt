@@ -1,6 +1,5 @@
 package com.parlourcards.data
 
-import com.parlourcards.audio.ParlorMusicTrack
 import com.parlourcards.model.Difficulty
 import com.parlourcards.model.PlayMode
 import com.parlourcards.model.RivalId
@@ -20,7 +19,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
         const val HAPTICS = "parlour_cards_haptics_enabled"
         const val SFX_ENABLED = "parlour_cards_sfx_enabled"
         const val MUSIC_ENABLED = "parlour_cards_music_enabled"
-        const val MUSIC_TRACK = "parlour_cards_music_track"
         const val MUSIC_VOLUME = "parlour_cards_music_volume"
         const val FOUR_COLOR_DECK = "parlour_cards_four_color_deck"
         const val SHOW_BANTER = "parlour_cards_show_banter"
@@ -51,7 +49,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
             hapticsEnabled = readString(Keys.HAPTICS)?.toBooleanStrictOrNull() ?: true,
             sfxEnabled = readString(Keys.SFX_ENABLED)?.toBooleanStrictOrNull() ?: true,
             musicEnabled = readString(Keys.MUSIC_ENABLED)?.toBooleanStrictOrNull() ?: true,
-            musicTrack = ParlorMusicTrack.fromId(readString(Keys.MUSIC_TRACK) ?: ParlorMusicTrack.EVENING_WALTZ.id),
             musicVolume = readString(Keys.MUSIC_VOLUME)?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 0.45f,
             fourColorDeck = readString(Keys.FOUR_COLOR_DECK)?.toBooleanStrictOrNull() ?: false,
             showBanter = readString(Keys.SHOW_BANTER)?.toBooleanStrictOrNull() ?: true
@@ -102,11 +99,6 @@ class BrowserSettingsStore : ParlorSettingsStore {
     override suspend fun setMusicEnabled(enabled: Boolean) {
         writeString(Keys.MUSIC_ENABLED, enabled.toString())
         _settings.update { it.copy(musicEnabled = enabled) }
-    }
-
-    override suspend fun setMusicTrack(track: ParlorMusicTrack) {
-        writeString(Keys.MUSIC_TRACK, track.id)
-        _settings.update { it.copy(musicTrack = track) }
     }
 
     override suspend fun setMusicVolume(volume: Float) {

@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.parlourcards.audio.ParlorMusicTrack
 import com.parlourcards.model.*
 import com.parlourcards.resources.Res
 import com.parlourcards.resources.choose_game_heading
@@ -477,7 +476,6 @@ fun TableSettingsScreen(
     onToggleHaptics: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
-    onSelectMusicTrack: (ParlorMusicTrack) -> Unit,
     onChangeMusicVolume: (Float) -> Unit,
     onToggleFourColorDeck: (Boolean) -> Unit,
     onToggleBanter: (Boolean) -> Unit,
@@ -604,58 +602,39 @@ fun TableSettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(
                         title = "Parlour Background Music",
-                        subtitle = "Cozy looping chamber piano & parlour swing",
+                        subtitle = "Main menu overture · gameplay songs play in random order",
                         checked = settings.musicEnabled,
                         onCheckedChange = onToggleMusic,
                         tag = "toggle_music"
                     )
                     if (settings.musicEnabled) {
-                        Column(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                ParlorMusicTrack.entries.forEach { track ->
-                                    FilterChip(
-                                        selected = settings.musicTrack == track,
-                                        onClick = { onSelectMusicTrack(track) },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .testTag("music_track_${track.id}"),
-                                        label = { Text(track.displayName) }
-                                    )
-                                }
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.VolumeDown,
-                                    contentDescription = "Lower music volume",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Slider(
-                                    value = settings.musicVolume,
-                                    onValueChange = onChangeMusicVolume,
-                                    valueRange = 0.1f..0.9f,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("music_volume_slider")
-                                )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = "Raise music volume",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeDown,
+                                contentDescription = "Lower music volume",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Slider(
+                                value = settings.musicVolume,
+                                onValueChange = onChangeMusicVolume,
+                                valueRange = 0.1f..0.9f,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("music_volume_slider")
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = "Raise music volume",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }

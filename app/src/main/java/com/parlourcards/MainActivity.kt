@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return ParlorViewModel(
                     preferencesRepository = ParlorPreferencesRepository(appContext),
-                    soundEngine = ParlorSoundEngine()
+                    soundEngine = ParlorSoundEngine(appContext)
                 ) as T
             }
         }
