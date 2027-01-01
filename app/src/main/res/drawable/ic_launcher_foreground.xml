@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/parlor_cards_icon_adaptive_fg" />
-</layer-list>
+<!-- Gilded antique-brass medallion framing a vintage fan of three heirloom playing cards -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_foreground_art"
+    android:gravity="fill" />
